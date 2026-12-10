@@ -73,8 +73,14 @@ test('link compartilhado mostra o placar sem respostas e tem prévia', async ({ 
   expect(missing.status()).toBe(404)
 })
 
-test('modo infinito não tem limite de palpites e não interfere na partida normal', async ({ page }) => {
+test('modo infinito só abre depois da partida normal e não tem limite de palpites', async ({ page }) => {
   await page.goto('/')
+  // Antes de terminar a grade de hoje o treino fica travado (senão vazava o gabarito).
+  await expect(page.getByRole('switch', { name: 'Modo infinito' })).toBeDisabled()
+  await page.getByRole('button', { name: 'Desistir e revelar' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Desistir', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Você desistiu' })).toBeVisible()
+
   await page.getByRole('switch', { name: 'Modo infinito' }).click()
   await expect(page.getByLabel('palpites ilimitados')).toBeVisible()
 
@@ -96,10 +102,9 @@ test('modo infinito não tem limite de palpites e não interfere na partida norm
   // Treino não tem botão de compartilhar.
   await expect(page.getByRole('button', { name: 'Compartilhar' })).toHaveCount(0)
 
-  // Volta pro modo normal: a partida de hoje está intacta (nenhum palpite usado).
+  // Volta pro modo normal: a partida de hoje continua como estava.
   await page.getByRole('switch', { name: 'Modo infinito' }).click()
-  await expect(page.getByLabel('10 de 10 palpites restantes')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Desistir e revelar' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Você desistiu' })).toBeVisible()
 })
 
 test('clicar numa categoria abre o atlas já na categoria certa', async ({ page }) => {

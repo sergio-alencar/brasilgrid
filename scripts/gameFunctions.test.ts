@@ -22,7 +22,7 @@ const puzzle: GeneratedPuzzle = {
   cols: ['capital-multiword', 'landlocked', 'has-coastline'],
   cells: CELLS,
   solution: CELLS.map((c) => c[0]),
-  metrics: { minAnswers: 2, totalAnswers: 18, traps: 0, trivialCells: 0, difficulty: 1 },
+  metrics: { minAnswers: 2, totalAnswers: 18, traps: 0, trivialCells: 0, duplicateCells: 0, difficulty: 1 },
   cooldownUsed: 10,
 }
 
@@ -113,7 +113,21 @@ describe.skipIf(!available)('funções do jogo no Postgres', () => {
     expect(rows[0]).toEqual({ players: 1, completed: 1 })
   })
 
+  it('modo infinito só abre depois de terminar a partida normal do dia', async () => {
+    expect((await guess('ana', 0, 'SP', PUZZLE_ID, 'practice')).result).toBe('practice_locked')
+    const giveUpLocked = await db.query("select give_up($1, $2, 'practice') s", ['ana', PUZZLE_ID])
+    expect(giveUpLocked.rows[0].s).toBe('practice_locked')
+    await guess('ana', 0, 'SP') // normal em andamento ainda não libera
+    expect((await guess('ana', 0, 'SP', PUZZLE_ID, 'practice')).result).toBe('practice_locked')
+    const games = await db.query(`select mode from game where user_id = 'ana'`)
+    expect(games.rows.map((r) => r.mode)).toEqual(['normal'])
+
+    await db.query('select give_up($1, $2)', ['ana', PUZZLE_ID])
+    expect((await guess('ana', 0, 'SP', PUZZLE_ID, 'practice')).result).toBe('ok')
+  })
+
   it('modo infinito não tem limite de palpites nem conta na raridade dos outros', async () => {
+    await db.query('select give_up($1, $2)', ['ana', PUZZLE_ID])
     for (let i = 0; i < MAX_GUESSES + 5; i++) {
       const r = await guess('ana', 0, 'AC', PUZZLE_ID, 'practice')
       expect(r).toMatchObject({ result: 'ok', is_correct: false, guesses_left: null, game_status: 'in_progress' })
@@ -129,6 +143,7 @@ describe.skipIf(!available)('funções do jogo no Postgres', () => {
 
   it('modo infinito é uma partida separada da normal, sem se misturar', async () => {
     await guess('ana', 0, 'SP')
+    await db.query('select give_up($1, $2)', ['ana', PUZZLE_ID])
     await guess('ana', 0, 'SP', PUZZLE_ID, 'practice')
     const games = await db.query(`select mode from game where user_id = 'ana' order by mode`)
     expect(games.rows.map((r) => r.mode)).toEqual(['normal', 'practice'])
@@ -137,9 +152,9 @@ describe.skipIf(!available)('funções do jogo no Postgres', () => {
 
     const giveUpPractice = await db.query("select give_up($1, $2, 'practice') s", ['ana', PUZZLE_ID])
     expect(giveUpPractice.rows[0].s).toBe('gave_up')
-    // A partida normal continua em andamento, intocada.
-    const normal = await db.query(`select status from game where user_id = 'ana' and mode = 'normal'`)
-    expect(normal.rows[0].status).toBe('in_progress')
+    // A partida normal continua intocada.
+    const normal = await db.query(`select status, guesses_used from game where user_id = 'ana' and mode = 'normal'`)
+    expect(normal.rows[0]).toEqual({ status: 'gave_up', guesses_used: 1 })
   })
 
   it('modo arquivo só aceita grade de um dia já passado, e conta como normal na raridade', async () => {
@@ -232,7 +247,8 @@ describe.skipIf(!available)('funções do jogo no Postgres', () => {
 
   it('junta partidas por modo: treino de um lado não conflita com a normal do outro', async () => {
     await guess('ana', 0, 'SP') // normal
-    await guess('bia', 0, 'SP', PUZZLE_ID, 'practice') // treino, mesma UF, sem conflito de modo
+    // Só o treino da bia (a normal dela não importa aqui).
+    await db.query(`insert into game (user_id, puzzle_id, mode) values ('bia', $1, 'practice')`, [PUZZLE_ID])
 
     const merged = await db.query('select merge_user_games($1, $2) n', ['bia', 'ana'])
     expect(merged.rows[0].n).toBe(1) // moveu (não havia partida de treino da ana pra colidir)

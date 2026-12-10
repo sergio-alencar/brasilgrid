@@ -1,9 +1,12 @@
 // Garante grades publicadas de hoje até HORIZON_DAYS à frente, gerando só as que faltam.
 // Roda todo dia no GitHub Actions. Uso: DATABASE_URL=... npm run puzzles:auto
+// Com --replace-future, antes apaga as grades de amanhã em diante que ninguém jogou,
+// para gerá-las de novo com as regras atuais do gerador.
 import pg from 'pg'
+import { parseArgs } from 'node:util'
 import { brasiliaDate } from '../shared/brasiliaDay.ts'
 import { CATEGORIES } from '../data/categories/index.ts'
-import { generatePuzzles, type UsageHistory } from './lib/generator.ts'
+import { defaultCooldownDays, generatePuzzles, PAIR_REPEAT_WINDOW, type UsageHistory } from './lib/generator.ts'
 import { loadUfs } from './lib/loadUfs.ts'
 import { publishPuzzles } from './lib/publish.ts'
 import { validateCategories } from './lib/validateCategories.ts'
@@ -14,7 +17,8 @@ const HORIZON_DAYS = 30
 const { errors } = validateCategories(CATEGORIES, loadUfs())
 if (errors.length) throw new Error(`Categorias inválidas:\n${errors.join('\n')}`)
 
-const cooldownDays = Math.min(10, Math.floor(CATEGORIES.length / 6) - 2)
+const { values } = parseArgs({ options: { 'replace-future': { type: 'boolean', default: false } } })
+const cooldownDays = defaultCooldownDays(CATEGORIES.length)
 const url = process.env.DATABASE_URL ?? LOCAL_DATABASE_URL
 const client = new pg.Client({ connectionString: url })
 await client.connect()
@@ -24,6 +28,16 @@ try {
   if (!launch.rows[0]) throw new Error('Banco sem a grade #1; publique o primeiro lote manualmente.')
 
   const today = brasiliaDate()
+  if (values['replace-future']) {
+    const removed = await client.query<{ d: string }>(
+      `delete from puzzle p
+        where p.play_date > $1::date
+          and not exists (select 1 from game g where g.puzzle_id = p.id)
+        returning p.play_date::text as d`,
+      [today],
+    )
+    console.log(`${removed.rowCount} grades futuras apagadas para gerar de novo.`)
+  }
   const missing = await client.query<{ d: string }>(
     `select d::date::text as d
        from generate_series($1::date, $1::date + $2::int, interval '1 day') d
@@ -43,7 +57,7 @@ try {
          from puzzle p join puzzle_category pc on pc.puzzle_id = p.id
         where p.play_date >= $1::date - $2::int and p.play_date < $1::date
         group by p.play_date`,
-      [from, cooldownDays],
+      [from, Math.max(cooldownDays, PAIR_REPEAT_WINDOW)],
     )
     const history: UsageHistory[] = recent.rows.map((r) => ({ playDate: r.d, categoryIds: r.ids }))
 

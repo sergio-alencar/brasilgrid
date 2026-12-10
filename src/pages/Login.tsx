@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { authClient, isInAppBrowser } from '../lib/authClient.ts'
+import { captchaHeaders } from '../lib/turnstile.ts'
 import { useLocale } from '../lib/locale.tsx'
 
 export function Login() {
@@ -35,9 +36,12 @@ export function Login() {
     e.preventDefault()
     setBusy(true)
     setError(null)
-    const { error } = await authClient.emailOtp.sendVerificationOtp({ email: email.trim(), type: 'sign-in' })
+    const { error } = await captchaHeaders().then(
+      (headers) => authClient.emailOtp.sendVerificationOtp({ email: email.trim(), type: 'sign-in', fetchOptions: { headers } }),
+      () => ({ error: { status: 0 } }),
+    )
     setBusy(false)
-    if (error) setError(t.login.codeFailed)
+    if (error) setError(error.status === 429 ? t.home.rateLimited : t.login.codeFailed)
     else setStep('code')
   }
 

@@ -5,6 +5,15 @@ on:
     # 06:00 UTC = 03:00 em Brasília
     - cron: '0 6 * * *'
   workflow_dispatch:
+    inputs:
+      migrate:
+        description: 'Aplicar as migrações do banco antes'
+        type: boolean
+        default: false
+      replace_future:
+        description: 'Apagar as grades futuras ainda não jogadas e gerar de novo'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -23,10 +32,17 @@ jobs:
 
       - run: npm ci
 
+      - name: Aplica as migrações
+        if: ${{ inputs.migrate }}
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: npm run db:migrate
+
       - name: Gera e publica as grades que faltam
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-        run: npm run puzzles:auto
+          REPLACE_FUTURE: ${{ inputs.replace_future && '--replace-future' || '' }}
+        run: npm run puzzles:auto -- $REPLACE_FUTURE
 
       # Em repositório público, o GitHub desativa workflows agendados após 60 dias
       # sem commits; reativar pela API zera essa contagem.

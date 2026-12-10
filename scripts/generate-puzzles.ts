@@ -3,7 +3,7 @@
 import { parseArgs } from 'node:util'
 import { CATEGORIES } from '../data/categories/index.ts'
 import { loadUfs } from './lib/loadUfs.ts'
-import { generatePuzzles } from './lib/generator.ts'
+import { defaultCooldownDays, generatePuzzles } from './lib/generator.ts'
 import { ROOT, today, writeJson } from './lib/io.ts'
 import { validateCategories } from './lib/validateCategories.ts'
 
@@ -20,10 +20,7 @@ if (!values.from || !/^\d{4}-\d{2}-\d{2}$/.test(values.from)) throw new Error('I
 const { errors } = validateCategories(CATEGORIES, loadUfs())
 if (errors.length) throw new Error(`Categorias inválidas; rode npm run data:validate\n${errors.join('\n')}`)
 
-// Com poucas categorias, um cooldown longo fica impossível (cada dia usa 6).
-const maxCooldown = Math.floor(CATEGORIES.length / 6) - 2
-const cooldownDays = Number(values.cooldown ?? Math.min(10, maxCooldown))
-if (cooldownDays < 10) console.warn(`Aviso: cooldown de ${cooldownDays} dias (o plano pede 10; faltam categorias).`)
+const cooldownDays = Number(values.cooldown ?? defaultCooldownDays(CATEGORIES.length))
 
 const opts = {
   from: values.from,
