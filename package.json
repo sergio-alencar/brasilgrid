@@ -33,6 +33,7 @@
     "reports": "tsx scripts/list-reports.ts"
   },
   "dependencies": {
+    "@fontsource/oxygen": "^5.3.1",
     "better-auth": "^1.7.5",
     "drizzle-orm": "^0.45.2",
     "hono": "^4.13.8",

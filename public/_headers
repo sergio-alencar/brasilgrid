@@ -1,0 +1,12 @@
+# Cabeçalhos dos arquivos estáticos servidos direto (sem passar pelo Worker;
+# ver run_worker_first em wrangler.jsonc). As páginas e a API recebem os
+# cabeçalhos de segurança no próprio Worker (worker/securityHeaders.ts).
+
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# Arquivos com hash no nome nunca mudam: cache de um ano.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

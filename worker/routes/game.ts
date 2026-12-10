@@ -17,7 +17,7 @@ import { MAX_GUESSES, pickPercent } from '../../shared/rarity.ts'
 import { isUfCode } from '../../shared/ufs.ts'
 import type { AuthSession } from '../auth.ts'
 import type { Db } from '../db/client.ts'
-import { cellPickCount, game, guess, puzzle, puzzleCategory, puzzleCell, puzzleStats } from '../db/schema.ts'
+import { cellPickCount, puzzle, puzzleCategory, puzzleCell, puzzleStats } from '../db/schema.ts'
 
 type AppEnv = { Bindings: Env; Variables: { db: Db; session: AuthSession | null } }
 
@@ -28,36 +28,50 @@ async function playersOf(db: Db, puzzleId: number): Promise<number> {
   return row?.players ?? 0
 }
 
+interface GameRow extends Record<string, unknown> {
+  mode: GameMode
+  status: GameState['status']
+  guesses_used: number
+  correct_count: number
+  share_id: string
+  players: number
+  guesses: { cell: number; uf: string; correct: boolean; picks: number }[]
+}
+
+// Uma consulta só (antes eram 4): é chamada a cada palpite, e cada consulta
+// conta no limite diário do Hyperdrive.
 async function loadGameState(db: Db, userId: string, puzzleId: number, mode: GameMode): Promise<GameState | null> {
-  const [g] = await db
-    .select()
-    .from(game)
-    .where(and(eq(game.userId, userId), eq(game.puzzleId, puzzleId), eq(game.mode, mode)))
+  const { rows } = await db.execute<GameRow>(sql`
+    select g.mode, g.status, g.guesses_used, g.correct_count, g.share_id,
+      coalesce((select players from puzzle_stats where puzzle_id = g.puzzle_id), 0) as players,
+      coalesce((
+        select json_agg(json_build_object('cell', gu.cell, 'uf', gu.uf, 'correct', gu.is_correct, 'picks', coalesce(c.picks, 0)) order by gu.id)
+        from guess gu
+        left join cell_pick_count c on c.puzzle_id = g.puzzle_id and c.cell = gu.cell and c.uf = gu.uf
+        where gu.game_id = g.id
+      ), '[]'::json) as guesses
+    from game g
+    where g.user_id = ${userId} and g.puzzle_id = ${puzzleId} and g.mode = ${mode}
+  `)
+  const g = rows[0]
   if (!g) return null
 
-  const [guesses, counts, players] = await Promise.all([
-    db.select().from(guess).where(eq(guess.gameId, g.id)).orderBy(asc(guess.id)),
-    db.select().from(cellPickCount).where(eq(cellPickCount.puzzleId, puzzleId)),
-    playersOf(db, puzzleId),
-  ])
-  const picksOf = (cell: number, uf: string) => counts.find((c) => c.cell === cell && c.uf === uf)?.picks ?? 0
-
-  const filled = guesses
-    .filter((x) => x.isCorrect)
-    .map((x) => ({ cell: x.cell, uf: x.uf, percent: pickPercent(picksOf(x.cell, x.uf), players) }))
+  const filled = g.guesses
+    .filter((x) => x.correct)
+    .map((x) => ({ cell: x.cell, uf: x.uf, percent: pickPercent(x.picks, g.players) }))
   const rarity = filled.reduce((s, f) => s + f.percent, 0) + (9 - filled.length) * 100
 
   return {
     mode: g.mode,
     status: g.status,
-    guessesUsed: g.guessesUsed,
-    guessesLeft: mode === 'practice' ? null : Math.max(MAX_GUESSES - g.guessesUsed, 0),
-    correctCount: g.correctCount,
+    guessesUsed: g.guesses_used,
+    guessesLeft: mode === 'practice' ? null : Math.max(MAX_GUESSES - g.guesses_used, 0),
+    correctCount: g.correct_count,
     filled,
     usedUfs: filled.map((f) => f.uf),
-    wrongGuesses: guesses.filter((x) => !x.isCorrect).map((x) => ({ cell: x.cell, uf: x.uf })),
+    wrongGuesses: g.guesses.filter((x) => !x.correct).map((x) => ({ cell: x.cell, uf: x.uf })),
     rarity: Math.round(rarity),
-    shareId: g.shareId,
+    shareId: g.share_id,
   }
 }
 

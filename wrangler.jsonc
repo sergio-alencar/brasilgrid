@@ -9,10 +9,11 @@
     // Onde "npm run build" (vite build) deixa os arquivos da SPA.
     "directory": "./dist/client",
     "not_found_handling": "single-page-application",
-    // O worker roda primeiro nessas rotas (API e, no futuro, as páginas de
-    // resultado /r/:id, que vão precisar injetar meta tags de OG). Qualquer
-    // outra rota vai direto para os arquivos estáticos da SPA.
-    "run_worker_first": true
+    // O worker roda primeiro em tudo (API, /r/:id, redirecionamento do
+    // workers.dev e cabeçalhos de segurança das páginas), MENOS nos arquivos
+    // estáticos: esses saem direto, sem contar no limite de requisições do
+    // Worker. Os cabeçalhos deles vêm de public/_headers.
+    "run_worker_first": ["/*", "!/assets/*", "!/flags/*", "!/favicon.svg", "!/speivox.svg", "!/og.png"]
   },
   "hyperdrive": [
     {

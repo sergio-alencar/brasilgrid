@@ -32,6 +32,7 @@ export function SharedResultPage() {
           {new Date(`${result.playDate}T12:00:00`).toLocaleDateString(locale === 'en' ? 'en-US' : locale === 'es' ? 'es-419' : 'pt-BR', { dateStyle: 'long' })}
         </p>
         <h1 className="text-3xl font-bold">BrasilGrid #{result.puzzleId}</h1>
+        {result.archive && <p className="text-sm text-white/70">{t.sharedResult.archiveNote}</p>}
         <p className="mt-1">
           {STATUS[result.status]} · <strong>{result.correctCount}/9</strong> {t.sharedResult.correctSuffix} ·{' '}
           {t.sharedResult.scoreLabel} <strong>{result.rarity}</strong>

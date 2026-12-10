@@ -129,4 +129,6 @@ export interface SharedResult {
   cellPercents: (number | null)[]
   rows: string[]
   cols: string[]
+  /** Jogada depois, pelo arquivo (não no dia da grade). */
+  archive: boolean
 }

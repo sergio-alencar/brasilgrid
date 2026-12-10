@@ -11,10 +11,16 @@ import { meRoutes } from './routes/me.ts'
 import { reportRoutes } from './routes/report.ts'
 import { loadSharedResult, shareRoutes } from './routes/share.ts'
 import { renderSharePage } from './sharePage.ts'
+import { withSecurityHeaders } from './securityHeaders.ts'
 
 type AppEnv = { Bindings: Env; Variables: { db: Db; session: AuthSession | null } }
 
 const app = new Hono<AppEnv>()
+
+app.use('*', async (c, next) => {
+  await next()
+  c.res = withSecurityHeaders(c.res, c.env.PUBLIC_URL ?? '')
+})
 
 // Redireciona o domínio workers.dev para o domínio canônico.
 app.use('*', async (c, next) => {

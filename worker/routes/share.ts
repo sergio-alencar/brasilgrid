@@ -9,6 +9,7 @@ interface Row extends Record<string, unknown> {
   puzzle_id: number
   play_date: string
   status: SharedResult['status']
+  mode: string
   correct_count: number
   rarity: number
   cells: { cell: number; percent: number }[] | null
@@ -20,7 +21,7 @@ export async function loadSharedResult(db: Db, shareId: string, locale?: string)
   if (!/^[a-z0-9]{6,20}$/.test(shareId)) return null
   const labelCol = locale === 'en' ? sql`label_en` : locale === 'es' ? sql`label_es` : sql`label`
   const { rows } = await db.execute<Row>(sql`
-    select g.puzzle_id, p.play_date::text as play_date, g.status, g.correct_count,
+    select g.puzzle_id, p.play_date::text as play_date, g.mode, g.status, g.correct_count,
       coalesce(g.final_rarity, game_rarity(g.id)) as rarity,
       (
         select json_agg(json_build_object('cell', gu.cell, 'percent', cpc.picks::real / greatest(ps.players, 1) * 100))
@@ -33,7 +34,7 @@ export async function loadSharedResult(db: Db, shareId: string, locale?: string)
       array(select ${labelCol} from puzzle_category where puzzle_id = g.puzzle_id and axis = 'col' order by position) as cols
     from game g
     join puzzle p on p.id = g.puzzle_id
-    where g.share_id = ${shareId} and g.mode = 'normal' and g.status <> 'in_progress'
+    where g.share_id = ${shareId} and g.mode in ('normal', 'archive') and g.status <> 'in_progress'
   `)
   const r = rows[0]
   if (!r) return null
@@ -48,6 +49,7 @@ export async function loadSharedResult(db: Db, shareId: string, locale?: string)
     cellPercents,
     rows: r.rows,
     cols: r.cols,
+    archive: r.mode === 'archive',
   }
 }
 
