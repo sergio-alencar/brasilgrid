@@ -39,6 +39,19 @@ app.get('/api/dev/last-email', (c) => {
   return email ? c.json(email) : c.json({ error: 'not_found' }, 404)
 })
 
+// Rotas que criam conta/sessão ou disparam e-mail: limite por IP, antes de
+// qualquer ida ao banco.
+const AUTH_LIMITED = ['/api/auth/sign-in/anonymous', '/api/auth/email-otp/send-verification-otp']
+const clientIp = (c: { req: { header(name: string): string | undefined } }) => c.req.header('cf-connecting-ip') ?? 'local'
+
+app.use('/api/auth/*', async (c, next) => {
+  if (c.req.method === 'POST' && c.env.AUTH_LIMITER && AUTH_LIMITED.includes(c.req.path)) {
+    const { success } = await c.env.AUTH_LIMITER.limit({ key: clientIp(c) })
+    if (!success) return c.json({ error: 'rate_limited' }, 429)
+  }
+  await next()
+})
+
 app.use('/api/*', dbMiddleware)
 
 app.get('/api/health', async (c) => {
@@ -49,6 +62,17 @@ app.get('/api/health', async (c) => {
 app.all('/api/auth/*', (c) => createAuth(c.env, c.get('db'), c.executionCtx).handler(c.req.raw))
 
 app.use('/api/*', sessionMiddleware)
+
+// Demais escritas (palpite, desistir, aviso de erro...): por jogador; sem
+// sessão, por IP.
+app.use('/api/*', async (c, next) => {
+  if (c.req.method === 'POST' && c.env.API_LIMITER) {
+    const key = c.get('session')?.user.id ?? `ip:${clientIp(c)}`
+    const { success } = await c.env.API_LIMITER.limit({ key })
+    if (!success) return c.json({ error: 'rate_limited' }, 429)
+  }
+  await next()
+})
 app.route('/api/share', shareRoutes)
 app.route('/api', gameRoutes)
 app.route('/api/me', meRoutes)

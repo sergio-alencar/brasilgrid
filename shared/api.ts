@@ -45,7 +45,7 @@ export interface TodayResponse {
   game: GameState | null
 }
 
-export type GuessResult = 'ok' | 'uf_used' | 'cell_filled' | 'game_over' | 'puzzle_unavailable' | 'invalid_cell'
+export type GuessResult = 'ok' | 'uf_used' | 'cell_filled' | 'game_over' | 'puzzle_unavailable' | 'invalid_cell' | 'practice_locked'
 
 export interface GuessResponse {
   result: GuessResult

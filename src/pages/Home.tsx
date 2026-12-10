@@ -107,6 +107,8 @@ export function Home({ archivePuzzleId }: { archivePuzzleId?: number } = {}) {
     cell_filled: t.home.cellFilled,
     game_over: t.home.gameOver,
     puzzle_unavailable: t.home.puzzleUnavailable,
+    practice_locked: t.home.practiceLocked,
+    rate_limited: t.home.rateLimited,
   }
 
   const pick = async (uf: string) => {
@@ -125,7 +127,7 @@ export function Home({ archivePuzzleId }: { archivePuzzleId?: number } = {}) {
         setTimeout(() => setShakeCell(null), 500)
       }
     } catch (e) {
-      flash(e instanceof ApiError && e.code === 'puzzle_unavailable' ? MESSAGES.puzzle_unavailable : t.home.guessFailed)
+      flash((e instanceof ApiError && MESSAGES[e.code]) || t.home.guessFailed)
     } finally {
       setBusy(false)
     }
@@ -185,6 +187,9 @@ export function Home({ archivePuzzleId }: { archivePuzzleId?: number } = {}) {
           mode={mode}
           finished={finished}
           busy={busy}
+          // Treino só depois de terminar a grade normal: com palpites ilimitados
+          // dava para descobrir o gabarito antes de jogar valendo.
+          practiceLocked={mode === 'normal' && !finished}
           onGiveUp={() => setConfirmingGiveUp(true)}
           onModeChange={archivePuzzleId ? undefined : changeMode}
         />

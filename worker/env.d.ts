@@ -14,4 +14,7 @@ interface Env {
   LOG_EMAILS?: string
   /** Opcional em desenvolvimento: sem ela, o Turnstile fica desligado. */
   TURNSTILE_SECRET_KEY?: string
+  /** Rate limiting (wrangler.jsonc → ratelimits). Opcionais para os testes. */
+  AUTH_LIMITER?: RateLimit
+  API_LIMITER?: RateLimit
 }

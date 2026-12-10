@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { CATEGORIES } from '../data/categories/index.ts'
-import { countTraps, findMatching, generatePuzzles, regeneratePuzzle } from './lib/generator.ts'
+import {
+  countDuplicateCells,
+  countTraps,
+  findMatching,
+  generatePuzzles,
+  MAX_CATEGORY_SIMILARITY,
+  regeneratePuzzle,
+  similarity,
+} from './lib/generator.ts'
 
 describe('findMatching', () => {
   it('acha UFs distintas quando existe solução', () => {
@@ -23,6 +31,16 @@ describe('countTraps', () => {
     // Usar SP na célula 0 deixa a célula 1 sem opção.
     expect(countTraps([['SP', 'RJ'], ['SP']])).toBe(1)
     expect(countTraps([['SP', 'RJ'], ['SP', 'RJ']])).toBe(0)
+  })
+})
+
+describe('countDuplicateCells', () => {
+  it('conta células com as mesmas respostas na mesma linha ou coluna', () => {
+    const a = ['BA', 'MG']
+    const b = ['SP', 'RJ']
+    // Linha 0 com duas células iguais; a célula 5 também é igual, mas não divide linha nem coluna com elas.
+    expect(countDuplicateCells([a, a, b, ['AM', 'PA'], ['CE', 'PI'], a, ['GO', 'DF'], ['RS', 'SC'], ['MT', 'MS']])).toBe(1)
+    expect(countDuplicateCells([a, ['SP'], ['RJ'], a, ['PR'], ['SC'], a, ['GO'], ['DF']])).toBe(3)
   })
 })
 
@@ -62,6 +80,16 @@ describe('generatePuzzles', () => {
         expect(answers).toContain(p.solution[i])
       })
       expect(new Set(p.solution).size).toBe(9)
+    }
+  })
+
+  it('nunca junta categorias parecidas demais na mesma grade', () => {
+    for (const p of generatePuzzles(CATEGORIES, { ...opts, days: 60, seed: 3, cooldownDays: 10 })) {
+      const six = [...p.rows, ...p.cols].map((id) => byId.get(id)!)
+      for (let i = 0; i < 6; i++) {
+        for (let j = i + 1; j < 6; j++) expect(similarity(six[i], six[j])).toBeLessThan(MAX_CATEGORY_SIMILARITY)
+      }
+      expect(p.metrics.duplicateCells).toBe(0)
     }
   })
 

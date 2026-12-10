@@ -57,6 +57,13 @@
       "when": 1790200000000,
       "tag": "0007_category_translations_es",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1790300000000,
+      "tag": "0008_practice_lock",
+      "breakpoints": true
     }
   ]
 }

@@ -204,7 +204,8 @@ gameRoutes.post('/game/guess', async (c) => {
     correct: row.is_correct,
     game: await loadGameState(db, session.user.id, puzzleId, mode),
   }
-  return c.json(body, row.result === 'puzzle_unavailable' ? 409 : 200)
+  if (row.result === 'puzzle_unavailable' || row.result === 'practice_locked') return c.json({ ...body, error: row.result }, 409)
+  return c.json(body)
 })
 
 gameRoutes.post('/game/give-up', async (c) => {
@@ -218,7 +219,8 @@ gameRoutes.post('/game/give-up', async (c) => {
   const { rows } = await db.execute<{ status: string }>(
     sql`select give_up(${session.user.id}, ${puzzleId}, ${mode}) as status`,
   )
-  if (rows[0].status === 'puzzle_unavailable') return c.json({ error: 'puzzle_unavailable' }, 409)
+  if (rows[0].status === 'puzzle_unavailable' || rows[0].status === 'practice_locked')
+    return c.json({ error: rows[0].status }, 409)
   return c.json({ game: await loadGameState(db, session.user.id, puzzleId, mode) })
 })
 
@@ -232,10 +234,14 @@ gameRoutes.get('/game/:puzzleId/results', async (c) => {
   const [p] = await db.select().from(puzzle).where(eq(puzzle.id, puzzleId))
   if (!p || p.status !== 'published' || p.playDate > brasiliaDate()) return c.json({ error: 'not_found' }, 404)
 
-  // Gabarito só depois do fim da partida (ou de um dia que já passou).
+  // Gabarito só depois do fim da partida (ou de um dia que já passou). Para a
+  // grade de hoje vale a partida *normal*: terminar um treino não libera nada.
   const state = session ? await loadGameState(db, session.user.id, puzzleId, mode) : null
   const isPast = p.playDate < brasiliaDate()
-  if (!isPast && (!state || state.status === 'in_progress')) return c.json({ error: 'game_not_finished' }, 403)
+  if (!isPast) {
+    const normal = mode === 'normal' ? state : session ? await loadGameState(db, session.user.id, puzzleId, 'normal') : null
+    if (!normal || normal.status === 'in_progress') return c.json({ error: 'game_not_finished' }, 403)
+  }
 
   const [cells, counts, cats, players] = await Promise.all([
     db.select().from(puzzleCell).where(eq(puzzleCell.puzzleId, puzzleId)).orderBy(asc(puzzleCell.cell)),
