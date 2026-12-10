@@ -80,15 +80,14 @@ test('link compartilhado mostra o placar sem respostas e tem prévia', async ({ 
   expect(missing.status()).toBe(404)
 })
 
-test('modo infinito só abre depois da partida normal e não tem limite de palpites', async ({ page }) => {
+test('ativar o modo infinito encerra a partida de hoje, e o treino não tem limite de palpites', async ({ page }) => {
   await page.goto('/')
-  // Antes de terminar a grade de hoje o treino fica travado (senão vazava o gabarito).
-  await expect(page.getByRole('switch', { name: 'Modo infinito' })).toBeDisabled()
-  await page.getByRole('button', { name: 'Desistir e revelar' }).click()
-  await page.getByRole('dialog').getByRole('button', { name: 'Desistir', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Você desistiu' })).toBeVisible()
-
+  // Com a partida de hoje em andamento, ativar o infinito pede confirmação e a
+  // encerra como desistência (senão dava para ver o gabarito e voltar).
   await page.getByRole('switch', { name: 'Modo infinito' }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByText('Ativar o modo infinito?')).toBeVisible()
+  await dialog.getByRole('button', { name: 'Ativar infinito' }).click()
   await expect(page.getByLabel('palpites ilimitados')).toBeVisible()
 
   // Vale para qualquer grade: tenta UFs na primeira célula vazia até errar mais
