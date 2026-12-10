@@ -37,6 +37,7 @@ export function Home({ archivePuzzleId }: { archivePuzzleId?: number } = {}) {
   const [toast, setToast] = useState<string | null>(null)
   const [shakeCell, setShakeCell] = useState<number | null>(null)
   const [confirmingGiveUp, setConfirmingGiveUp] = useState(false)
+  const [confirmingPractice, setConfirmingPractice] = useState(false)
   const [showIntro, setShowIntro] = useState(() => {
     try {
       return !localStorage.getItem(INTRO_SEEN_KEY)
@@ -144,9 +145,31 @@ export function Home({ archivePuzzleId }: { archivePuzzleId?: number } = {}) {
   }
 
   const changeMode = (next: GameMode) => {
+    // Treino só com a partida de hoje encerrada (o servidor exige: com palpites
+    // ilimitados dava para descobrir o gabarito e voltar para a partida
+    // valendo). Se ela ainda está em andamento, ativar o infinito a encerra
+    // como desistência, depois de confirmar.
+    if (next === 'practice' && mode === 'normal' && !finished) {
+      setConfirmingPractice(true)
+      return
+    }
     setSelected(null)
     setGame(null)
     setMode(next)
+  }
+
+  const startPractice = async () => {
+    setBusy(true)
+    try {
+      await withSession(() => api.giveUp(puzzle.id, 'normal'))
+      setSelected(null)
+      setGame(null)
+      setMode('practice')
+    } catch {
+      flash(t.home.giveUpFailed)
+    } finally {
+      setBusy(false)
+    }
   }
 
   const rowOf = (cell: number) => puzzle.rows[Math.floor(cell / 3)]
@@ -185,9 +208,7 @@ export function Home({ archivePuzzleId }: { archivePuzzleId?: number } = {}) {
           mode={mode}
           finished={finished}
           busy={busy}
-          // Treino só depois de terminar a grade normal: com palpites ilimitados
-          // dava para descobrir o gabarito antes de jogar valendo.
-          practiceLocked={mode === 'normal' && !finished}
+          practiceEndsGame={mode === 'normal' && !finished}
           onGiveUp={() => setConfirmingGiveUp(true)}
           onModeChange={archivePuzzleId ? undefined : changeMode}
         />
@@ -233,6 +254,17 @@ export function Home({ archivePuzzleId }: { archivePuzzleId?: number } = {}) {
       )}
 
       {showIntro && <IntroModal onClose={dismissIntro} />}
+
+      {confirmingPractice && (
+        <ConfirmDialog
+          title={t.home.practiceStartTitle}
+          message={t.home.practiceStartMessage}
+          confirmLabel={t.home.practiceStartConfirm}
+          cancelLabel={t.home.cancel}
+          onConfirm={startPractice}
+          onClose={() => setConfirmingPractice(false)}
+        />
+      )}
 
       {confirmingGiveUp && (
         <ConfirmDialog

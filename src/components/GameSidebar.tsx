@@ -8,7 +8,8 @@ interface Props {
   mode: GameMode;
   finished: boolean;
   busy: boolean;
-  practiceLocked?: boolean;
+  /** Ativar o infinito agora encerra a partida de hoje (ainda em andamento). */
+  practiceEndsGame?: boolean;
   onGiveUp: () => void;
   onModeChange?: (mode: GameMode) => void;
 }
@@ -20,7 +21,7 @@ export function GameSidebar({
   mode,
   finished,
   busy,
-  practiceLocked = false,
+  practiceEndsGame = false,
   onGiveUp,
   onModeChange,
 }: Props) {
@@ -78,14 +79,13 @@ export function GameSidebar({
                 role="tooltip"
                 className="pointer-events-none absolute bottom-full right-0 z-10 mb-1.5 w-40 max-w-[calc(100vw-2rem)] rounded-lg bg-slate-900 p-2 text-xs text-white opacity-0 shadow-lg transition group-hover:opacity-100 group-focus-within:opacity-100"
               >
-                {practiceLocked ? t.sidebar.infiniteLockedTooltip : t.sidebar.infiniteTooltip}
+                {practiceEndsGame ? t.sidebar.infiniteEndsGameTooltip : t.sidebar.infiniteTooltip}
               </div>
             </div>
             <button
               type="button"
               onClick={() => onModeChange(infinite ? "normal" : "practice")}
-              disabled={busy || practiceLocked}
-              title={practiceLocked ? t.sidebar.infiniteLockedTooltip : undefined}
+              disabled={busy}
               role="switch"
               aria-checked={infinite}
               aria-label={t.sidebar.infiniteSwitchAria}
