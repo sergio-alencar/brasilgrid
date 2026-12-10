@@ -11,7 +11,7 @@ import { BrazilSpinner } from '../components/BrazilSpinner.tsx'
 import { ResultsPanel } from '../components/ResultsPanel.tsx'
 import { SearchDialog } from '../components/SearchDialog.tsx'
 import { ApiError, api } from '../lib/api.ts'
-import { ensureSession } from '../lib/authClient.ts'
+import { withSession } from '../lib/authClient.ts'
 import { useLocale } from '../lib/locale.tsx'
 
 const INTRO_SEEN_KEY = 'brasilgrid:intro-seen'
@@ -117,8 +117,7 @@ export function Home({ archivePuzzleId }: { archivePuzzleId?: number } = {}) {
     setSelected(null)
     setBusy(true)
     try {
-      await ensureSession()
-      const res = await api.guess(puzzle.id, cell, uf, mode)
+      const res = await withSession(() => api.guess(puzzle.id, cell, uf, mode))
       if (res.game) setGame(res.game)
       if (res.result !== 'ok') flash(MESSAGES[res.result] ?? t.home.guessRejected)
       else if (!res.correct) {
@@ -136,8 +135,7 @@ export function Home({ archivePuzzleId }: { archivePuzzleId?: number } = {}) {
   const confirmGiveUp = async () => {
     setBusy(true)
     try {
-      await ensureSession()
-      setGame((await api.giveUp(puzzle.id, mode)).game)
+      setGame((await withSession(() => api.giveUp(puzzle.id, mode))).game)
     } catch {
       flash(t.home.giveUpFailed)
     } finally {
@@ -198,6 +196,18 @@ export function Home({ archivePuzzleId }: { archivePuzzleId?: number } = {}) {
       {finished && game && (
         <div className="mt-4">
           <ResultsPanel puzzleId={puzzle.id} rows={puzzle.rows} cols={puzzle.cols} game={game} mode={mode} locale={locale} />
+          {!archivePuzzleId && (
+            <p className="mt-4 text-center text-sm text-white/80">
+              {t.home.moreToPlay}{' '}
+              <Link to="/arquivo" className="font-semibold underline hover:text-white">
+                {t.home.playArchive}
+              </Link>
+              {' · '}
+              <Link to="/estatisticas" className="font-semibold underline hover:text-white">
+                {t.home.seeStats}
+              </Link>
+            </p>
+          )}
         </div>
       )}
 

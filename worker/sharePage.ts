@@ -11,7 +11,7 @@ export async function renderSharePage(request: Request, env: Env, result: Shared
   const shell = await env.ASSETS.fetch(new Request(new URL('/', request.url), request))
   const origin = env.PUBLIC_URL
   const title = result
-    ? `BrasilGrid #${result.puzzleId} — ${result.correctCount}/9 · raridade ${result.rarity}`
+    ? `BrasilGrid #${result.puzzleId}${result.archive ? ' (arquivo)' : ''} — ${result.correctCount}/9 · raridade ${result.rarity}`
     : 'BrasilGrid — o jogo diário dos estados do Brasil'
   const description = result
     ? `${emojiGrid(result.cellPercents)} · Consegue fazer melhor? Jogue a grade de hoje.`

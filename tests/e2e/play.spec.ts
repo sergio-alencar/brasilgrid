@@ -1,5 +1,12 @@
 import { expect, test } from './fixtures.ts'
 
+const ALL_UFS = [
+  'Acre', 'Alagoas', 'Amapá', 'Amazonas', 'Bahia', 'Ceará', 'Distrito Federal', 'Espírito Santo', 'Goiás',
+  'Maranhão', 'Mato Grosso', 'Mato Grosso do Sul', 'Minas Gerais', 'Pará', 'Paraíba', 'Paraná', 'Pernambuco',
+  'Piauí', 'Rio de Janeiro', 'Rio Grande do Norte', 'Rio Grande do Sul', 'Rondônia', 'Roraima', 'Santa Catarina',
+  'São Paulo', 'Sergipe', 'Tocantins',
+]
+
 test('joga, erra, desiste e vê as respostas sem spoiler no compartilhamento', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByText(/^#\d+$/)).toBeVisible()
@@ -84,15 +91,19 @@ test('modo infinito só abre depois da partida normal e não tem limite de palpi
   await page.getByRole('switch', { name: 'Modo infinito' }).click()
   await expect(page.getByLabel('palpites ilimitados')).toBeVisible()
 
-  // Todos com litoral: garantidamente errados para "Sem litoral", mais que o
-  // limite normal de palpites, sem a partida acabar.
-  const coastal = ['Sergipe', 'Alagoas', 'Ceará', 'Bahia', 'Pará', 'Piauí', 'Maranhão', 'Espírito Santo', 'Paraíba', 'Pernambuco', 'Paraná', 'Rio de Janeiro']
-  for (const uf of coastal) {
-    await page.getByRole('button', { name: /Célula 1:/ }).click()
+  // Vale para qualquer grade: tenta UFs na primeira célula vazia até errar mais
+  // vezes que o limite normal de palpites, sem a partida acabar.
+  let wrong = 0
+  for (const uf of ALL_UFS) {
+    await page.getByRole('button', { name: /^Célula \d: escolher UF$/ }).first().click()
     await page.getByLabel('Buscar UF').fill(uf)
     await page.keyboard.press('Enter')
-    await expect(page.getByText(`${uf} não serve aqui.`)).toBeVisible()
+    const miss = page.getByText(`${uf} não serve aqui.`)
+    await expect(miss.or(page.getByRole('button', { name: new RegExp(`^${uf}, `) }))).toBeVisible()
+    if (await miss.isVisible()) wrong++
+    if (wrong > 10) break
   }
+  expect(wrong).toBeGreaterThan(10)
   await expect(page.getByLabel('palpites ilimitados')).toBeVisible()
 
   await page.getByRole('button', { name: 'Encerrar treino' }).click()
@@ -109,10 +120,11 @@ test('modo infinito só abre depois da partida normal e não tem limite de palpi
 
 test('clicar numa categoria abre o atlas já na categoria certa', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: /Sem litoral\. Ver a regra/ }).click()
+  const header = page.getByRole('button', { name: /Ver a regra completa no atlas/ }).first()
+  const label = (await header.getAttribute('aria-label'))!.replace(/\. Ver a regra.*$/, '')
+  await header.click()
   await expect(page.getByRole('heading', { name: 'Atlas de categorias' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Sem litoral' })).toBeVisible()
-  await expect(page.getByText('A UF não tem litoral no oceano.')).toBeVisible()
+  await expect(page.getByRole('heading', { name: label, exact: true })).toBeVisible()
 
   // Outras categorias do mesmo atlas, mesmo fora da grade de hoje, também abrem.
   await page.getByRole('button', { name: 'Tem Cerrado', exact: true }).click()

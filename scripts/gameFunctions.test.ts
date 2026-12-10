@@ -157,18 +157,19 @@ describe.skipIf(!available)('funções do jogo no Postgres', () => {
     expect(normal.rows[0]).toEqual({ status: 'gave_up', guesses_used: 1 })
   })
 
-  it('modo arquivo só aceita grade de um dia já passado, e conta como normal na raridade', async () => {
+  it('modo arquivo só aceita grade de um dia já passado e não mexe na raridade do dia', async () => {
     expect((await guess('ana', 0, 'SP', PUZZLE_ID, 'archive')).result).toBe('puzzle_unavailable') // hoje não vale no arquivo
     expect((await guess('ana', 0, 'SP', 1, 'normal')).result).toBe('puzzle_unavailable') // passado não vale no normal
 
     const r = await guess('ana', 0, 'SP', 1, 'archive')
     expect(r).toMatchObject({ result: 'ok', is_correct: true, guesses_left: MAX_GUESSES - 1, game_status: 'in_progress' })
-    expect(r.pick_percent).toBe(100)
+    expect(r.pick_percent).toBe(0) // ninguém escolheu SP no dia
 
+    // Só lê os contadores do dia: não vira jogador nem soma escolha.
     const stats = await db.query('select players from puzzle_stats where puzzle_id = 1')
-    expect(stats.rows[0].players).toBe(1)
-    const picks = await db.query("select picks from cell_pick_count where puzzle_id = 1 and cell = 0 and uf = 'SP'")
-    expect(picks.rows[0].picks).toBe(1)
+    expect(stats.rows).toEqual([])
+    const picks = await db.query('select count(*)::int n from cell_pick_count where puzzle_id = 1')
+    expect(picks.rows[0].n).toBe(0)
   })
 
   it('modo arquivo é uma partida separada, mesmo replayando uma grade já jogada no dia', async () => {

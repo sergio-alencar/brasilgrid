@@ -59,6 +59,7 @@ export function GameSidebar({
           <p className="text-xs text-white/70">
             {t.sidebar.score} {rarity !== null && t.sidebar.scorePartial}
           </p>
+          <p className="text-[11px] leading-tight text-white/50">{t.sidebar.scoreHint}</p>
         </div>
 
         {onModeChange && (

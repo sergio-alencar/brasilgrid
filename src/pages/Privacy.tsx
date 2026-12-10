@@ -38,7 +38,10 @@ export function Privacy() {
 
       <h2>Com quem os dados são tratados</h2>
       <ul>
-        <li>Cloudflare (hospedagem e proteção contra robôs)</li>
+        <li>
+          Cloudflare (hospedagem, proteção contra robôs e o Cloudflare Web Analytics, que conta visitas de forma
+          agregada, sem cookies e sem identificar você)
+        </li>
         <li>Neon (banco de dados)</li>
         <li>Resend (envio do código de login por e-mail)</li>
         <li>Google (só se você entrar com Google)</li>

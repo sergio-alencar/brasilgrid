@@ -81,11 +81,17 @@ function Row({
               shakeCell === cell ? 'animate-shake bg-red-500/25' : '',
             ].join(' ')}
           >
+            {!hit && !disabled && (
+              // Convite discreto ao toque numa célula vazia.
+              <span aria-hidden className="text-2xl font-light text-white/30 sm:text-3xl">
+                +
+              </span>
+            )}
             {hit && uf && band && (
               <>
                 <img src={`/flags/${uf.code}.svg`} alt="" className="absolute inset-0 h-full w-full object-contain p-2" />
                 <span
-                  className="absolute top-1 left-1/2 -translate-x-1/2 rounded-full px-1.5 py-0.5 text-[8px] leading-none font-bold whitespace-nowrap text-white shadow-sm sm:text-[11px]"
+                  className="absolute top-1 left-1/2 -translate-x-1/2 rounded-full px-1.5 py-0.5 text-[11px] leading-none font-bold whitespace-nowrap text-white shadow-sm sm:text-xs"
                   style={{ backgroundColor: BAND_COLOR[band.band] }}
                   title={locale === 'en' ? band.labelEn : locale === 'es' ? band.labelEs : band.label}
                 >
