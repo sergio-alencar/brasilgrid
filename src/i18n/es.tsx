@@ -287,6 +287,9 @@ export const es = {
     empty: 'Aún no hay grillas en el archivo.',
     notPlayed: 'no jugado',
     loadMore: 'Cargar más',
+    onlyUnplayed: 'Solo las que no jugué',
+    playedOnDay: 'en el día',
+    myGridAria: (n: number) => `Tu partida: ${n} de 9 celdas correctas`,
   },
   sharedResult: {
     completed: 'Grilla completa',

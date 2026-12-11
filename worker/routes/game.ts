@@ -154,6 +154,7 @@ gameRoutes.get('/archive', async (c) => {
   const session = c.get('session')
   const loc = c.req.query('locale')
   const labelCol = loc === 'en' ? sql`label_en` : loc === 'es' ? sql`label_es` : sql`label`
+  const onlyUnplayed = c.req.query('unplayed') === '1'
 
   const { rows } = await db.execute<{
     puzzle_id: number
@@ -162,14 +163,26 @@ gameRoutes.get('/archive', async (c) => {
     cols: string[]
     my_status: string | null
     my_correct_count: number | null
+    my_mode: 'normal' | 'archive' | null
+    my_cells: number[] | null
   }>(sql`
     select p.id as puzzle_id, p.play_date::text as play_date,
       (select array_agg(${labelCol} order by position) from puzzle_category where puzzle_id = p.id and axis = 'row') as rows,
       (select array_agg(${labelCol} order by position) from puzzle_category where puzzle_id = p.id and axis = 'col') as cols,
-      g.status as my_status, g.correct_count as my_correct_count
+      g.status as my_status, g.correct_count as my_correct_count, g.mode as my_mode, g.cells as my_cells
     from puzzle p
-    left join game g on g.puzzle_id = p.id and g.user_id = ${session?.user.id ?? null} and g.mode = 'archive'
+    -- A partida que o jogador vê: a do arquivo (é a que o link abre), senão a
+    -- que ele jogou no próprio dia.
+    left join lateral (
+      select g.status, g.correct_count, g.mode,
+        array(select gu.cell from guess gu where gu.game_id = g.id and gu.is_correct order by gu.cell) as cells
+      from game g
+      where g.puzzle_id = p.id and g.user_id = ${session?.user.id ?? null} and g.mode in ('archive', 'normal')
+      order by (g.mode = 'archive') desc
+      limit 1
+    ) g on true
     where p.status = 'published' and p.play_date < brasilia_today()
+      and (${onlyUnplayed} = false or g.status is null)
     order by p.play_date desc
     limit ${pageSize + 1} offset ${page * pageSize}
   `)
@@ -182,6 +195,8 @@ gameRoutes.get('/archive', async (c) => {
       cols: r.cols ?? [],
       myStatus: (r.my_status as ArchiveResponse['items'][number]['myStatus']) ?? null,
       myCorrectCount: r.my_correct_count,
+      myMode: r.my_mode,
+      myCells: r.my_cells,
     })),
     hasMore: rows.length > pageSize,
   }

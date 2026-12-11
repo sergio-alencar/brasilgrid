@@ -30,7 +30,7 @@ export function GameSidebar({
   return (
     <aside
       aria-label={t.sidebar.panelAria}
-      className="flex flex-col gap-2 overflow-y-auto md:min-h-0 md:w-56 md:flex-shrink-0 md:gap-3"
+      className="flex flex-col gap-2 md:min-h-0 md:w-56 md:flex-shrink-0 md:gap-3"
     >
       <div
         className={`grid gap-2 md:grid-cols-1 md:gap-3 ${onModeChange ? "grid-cols-3" : "grid-cols-2"}`}

@@ -11,11 +11,12 @@ import { NotFound } from './pages/NotFound.tsx'
 import { Privacy } from './pages/Privacy.tsx'
 import { Profile } from './pages/Profile.tsx'
 import { SharedResultPage } from './pages/SharedResultPage.tsx'
-import { Sources } from './pages/Sources.tsx'
 import { Stats } from './pages/Stats.tsx'
 import { Terms } from './pages/Terms.tsx'
 
 // Rotas só de desenvolvimento (removidas do build).
+// Créditos das bandeiras (data/flags.json) só baixam ao abrir a página.
+const Sources = lazy(() => import('./pages/Sources.tsx').then((m) => ({ default: m.Sources })))
 const ReviewPuzzles = import.meta.env.DEV ? lazy(() => import('./pages/dev/ReviewPuzzles.tsx')) : null
 import { BrazilSpinner } from './components/BrazilSpinner.tsx'
 
@@ -156,7 +157,14 @@ function AppShell() {
             <Route path="/entrar" element={<Login />} />
             <Route path="/perfil" element={<Profile />} />
             <Route path="/r/:shareId" element={<SharedResultPage />} />
-            <Route path="/fontes" element={<Sources />} />
+            <Route
+              path="/fontes"
+              element={
+                <Suspense fallback={<div className="flex justify-center py-16"><BrazilSpinner size={80} /></div>}>
+                  <Sources />
+                </Suspense>
+              }
+            />
             <Route path="/privacidade" element={<Privacy />} />
             <Route path="/termos" element={<Terms />} />
             {import.meta.env.DEV && (

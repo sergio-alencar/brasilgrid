@@ -112,6 +112,10 @@ export interface ArchiveEntry {
   cols: string[]
   myStatus: GameStatus | null
   myCorrectCount: number | null
+  /** De qual partida vêm os dados acima: a do próprio dia ou a do arquivo. */
+  myMode: 'normal' | 'archive' | null
+  /** Células acertadas (0–8), para a mini-grade. */
+  myCells: number[] | null
 }
 
 export interface ArchiveResponse {

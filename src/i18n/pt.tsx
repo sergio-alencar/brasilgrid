@@ -288,6 +288,9 @@ export const pt = {
     empty: 'Ainda não há grades no arquivo.',
     notPlayed: 'não jogado',
     loadMore: 'Carregar mais',
+    onlyUnplayed: 'Só as que não joguei',
+    playedOnDay: 'no dia',
+    myGridAria: (n: number) => `Sua partida: ${n} de 9 células certas`,
   },
   sharedResult: {
     completed: 'Grade completa',

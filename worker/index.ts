@@ -97,7 +97,30 @@ app.get('/r/:shareId', dbMiddleware, async (c) => {
   return renderSharePage(c.req.raw, c.env, result)
 })
 
-app.all('*', (c) => c.env.ASSETS.fetch(c.req.raw))
+// Rotas da SPA (espelha as <Route> de src/App.tsx). Fora delas, a página
+// ainda é a SPA (que mostra "não encontrado"), mas com status 404 de
+// verdade, para buscadores não indexarem endereços inexistentes.
+const SPA_ROUTES = [
+  /^\/$/,
+  /^\/arquivo(\/\d+)?\/?$/,
+  /^\/(como-jogar|estatisticas|entrar|perfil|fontes|privacidade|termos)\/?$/,
+  /^\/dev\//,
+]
+
+app.all('*', async (c) => {
+  const path = c.req.path
+  // Arquivos (com extensão), rotas conhecidas e os módulos internos do Vite
+  // em desenvolvimento (/@vite/client, /@react-refresh): como vieram.
+  if (/\.[a-z0-9]+$/i.test(path) || path.startsWith('/@') || SPA_ROUTES.some((r) => r.test(path))) {
+    return c.env.ASSETS.fetch(c.req.raw)
+  }
+  // Sem os cabeçalhos condicionais do navegador: um 304 sem corpo viraria
+  // uma página em branco com status 404.
+  const page = await c.env.ASSETS.fetch(new Request(new URL('/', c.req.url)))
+  const headers = new Headers(page.headers)
+  headers.set('Cache-Control', 'no-store')
+  return new Response(page.body, { status: 404, headers })
+})
 
 export default {
   fetch: app.fetch,

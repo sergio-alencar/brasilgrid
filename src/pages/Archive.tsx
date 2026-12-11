@@ -11,9 +11,10 @@ export function Archive() {
   const [hasMore, setHasMore] = useState(false)
   const [error, setError] = useState(false)
   const [loading, setLoading] = useState(true)
+  const [onlyUnplayed, setOnlyUnplayed] = useState(false)
 
   useEffect(() => {
-    api.archive(page, locale).then(
+    api.archive(page, locale, onlyUnplayed).then(
       (r) => {
         setItems((prev) => (page === 0 ? r.items : [...prev, ...r.items]))
         setHasMore(r.hasMore)
@@ -24,7 +25,14 @@ export function Archive() {
         setLoading(false)
       },
     )
-  }, [page, locale])
+  }, [page, locale, onlyUnplayed])
+
+  const toggleUnplayed = () => {
+    setLoading(true)
+    setItems([])
+    setPage(0)
+    setOnlyUnplayed((v) => !v)
+  }
 
   return (
     <section className="content-panel space-y-4">
@@ -32,6 +40,11 @@ export function Archive() {
         <h1 className="text-2xl font-bold">{t.archive.title}</h1>
         <p className="text-sm text-slate-500">{t.archive.subtitle}</p>
       </div>
+
+      <label className="flex w-fit cursor-pointer items-center gap-2 text-sm">
+        <input type="checkbox" checked={onlyUnplayed} onChange={toggleUnplayed} className="h-4 w-4 accent-brand-green" />
+        {t.archive.onlyUnplayed}
+      </label>
 
       {error && <p className="text-red-600">{t.archive.loadFailed}</p>}
       {!error && items.length === 0 && loading && <p className="text-slate-500">{t.archive.loading}</p>}
@@ -52,11 +65,17 @@ export function Archive() {
                   {it.rows.join(' · ')} × {it.cols.join(' · ')}
                 </p>
               </div>
-              <div className="shrink-0 text-right text-sm text-slate-500">
+              <div className="flex shrink-0 items-center gap-3 text-right text-sm text-slate-500">
                 {it.myStatus ? (
                   <>
-                    {t.gameStatus[it.myStatus]}
-                    {it.myCorrectCount !== null && <span className="ml-1">{it.myCorrectCount}/9</span>}
+                    <div>
+                      <p>
+                        {t.gameStatus[it.myStatus]}
+                        {it.myCorrectCount !== null && <span className="ml-1">{it.myCorrectCount}/9</span>}
+                      </p>
+                      {it.myMode === 'normal' && <p className="text-xs">{t.archive.playedOnDay}</p>}
+                    </div>
+                    <MiniGrid cells={it.myCells ?? []} label={t.archive.myGridAria((it.myCells ?? []).length)} />
                   </>
                 ) : (
                   t.archive.notPlayed
@@ -81,5 +100,16 @@ export function Archive() {
         </button>
       )}
     </section>
+  )
+}
+
+/** Mini-grade 3×3 da partida: verde onde acertou. */
+function MiniGrid({ cells, label }: { cells: number[]; label: string }) {
+  return (
+    <div role="img" aria-label={label} className="grid grid-cols-3 gap-0.5">
+      {Array.from({ length: 9 }, (_, i) => (
+        <span key={i} className={`h-2.5 w-2.5 rounded-sm ${cells.includes(i) ? 'bg-brand-green' : 'bg-slate-200'}`} />
+      ))}
+    </div>
   )
 }

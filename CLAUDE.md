@@ -27,6 +27,7 @@ npm run data:fetch-ibge && npm run data:fetch-ibge-territory && npm run data:fet
 npm run data:build                # junta raw/*.json → data/ufs.json (com checagens cruzadas)
 npm run data:build-categories-catalog
 npm run data:validate              # confere o derive()/numeric de cada categoria contra data/ufs.json
+npm run data:list-manual           # lista as categorias só escritas à mão (a revisão anual abre uma issue com isso todo 15/jan)
 npm run puzzles:generate -- --from 2026-11-01 --days 60 --seed 42
 npm run puzzles:regenerate -- --file puzzles/<lote>.json --dates 2026-11-02,2026-11-05
 npm run puzzles:publish -- --file puzzles/<lote>.json --launch 2026-11-01
