@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { authClient } from './lib/authClient.ts'
 import { LocaleProvider, useLocale } from './lib/locale.tsx'
@@ -69,6 +69,24 @@ function Header() {
   ]
 
   const closeMenu = () => setMenuOpen(false)
+
+  // Fecha o menu ao clicar/tocar fora dele (ou no Esc).
+  const navRef = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (!menuOpen) return
+    const onPointerDown = (e: PointerEvent) => {
+      if (!navRef.current?.contains(e.target as Node)) setMenuOpen(false)
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false)
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [menuOpen])
   const accountLink = loggedIn ? (
     <NavLink to="/perfil" className={navClass} onClick={closeMenu}>
       {t.nav.profile}
@@ -81,7 +99,7 @@ function Header() {
 
   return (
     <header className="sticky top-0 z-10 border-b border-black/10 bg-brand-green shadow-sm">
-      <nav className="relative mx-auto flex max-w-2xl items-center justify-end gap-2 px-4 py-3 sm:px-6 lg:max-w-6xl">
+      <nav ref={navRef} className="relative mx-auto flex max-w-2xl items-center justify-end gap-2 px-4 py-3 sm:px-6 lg:max-w-6xl">
         <Link
           to="/"
           className="absolute left-1/2 -translate-x-1/2 text-xl font-semibold tracking-wide text-white"

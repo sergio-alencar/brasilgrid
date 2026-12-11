@@ -132,3 +132,23 @@ test('clicar numa categoria abre o atlas já na categoria certa', async ({ page 
   await page.getByRole('button', { name: 'Fechar' }).click()
   await expect(page.getByRole('heading', { name: 'Atlas de categorias' })).toHaveCount(0)
 })
+
+test('menu do hambúrguer fecha ao tocar fora dele e no Esc', async ({ page }) => {
+  await page.goto('/')
+  const menuLink = page.getByRole('link', { name: 'Arquivo' })
+
+  await page.getByRole('button', { name: 'Abrir menu' }).click()
+  await expect(menuLink).toBeVisible()
+  await page.getByText(/^#\d+$/).click() // fora do menu
+  await expect(menuLink).toBeHidden()
+
+  await page.getByRole('button', { name: 'Abrir menu' }).click()
+  await expect(menuLink).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(menuLink).toBeHidden()
+
+  // Clicar no próprio botão continua alternando (não reabre ao fechar).
+  await page.getByRole('button', { name: 'Abrir menu' }).click()
+  await page.getByRole('button', { name: 'Fechar menu' }).click()
+  await expect(menuLink).toBeHidden()
+})
