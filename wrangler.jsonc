@@ -34,8 +34,9 @@
   ],
   "vars": {
     "PUBLIC_URL": "https://brasilgrid.com.br",
-    // Sem domínio verificado no Resend, só dá para enviar para o e-mail do dono da conta.
-    "EMAIL_FROM": "BrasilGrid <onboarding@resend.dev>"
+    // brasilgrid.com.br verificado no Resend (região sa-east-1): DKIM em
+    // resend._domainkey e envio pelos CNAMEs send/rsend, todos no DNS da Cloudflare.
+    "EMAIL_FROM": "BrasilGrid <codigo@brasilgrid.com.br>"
   },
   // Freio contra robôs (Workers Rate Limiting, incluso no plano gratuito). A
   // contagem é por local da Cloudflare e aproximada: serve para barrar abuso
