@@ -4,6 +4,7 @@ import capitals from './capitals.ts'
 import coast from './coast.ts'
 import culture from './culture.ts'
 import demography from './demography.ts'
+import flags from './flags.ts'
 import geology from './geology.ts'
 import history from './history.ts'
 import hydrography from './hydrography.ts'
@@ -27,4 +28,5 @@ export const CATEGORIES: CategoryDef[] = [
   ...demography,
   ...history,
   ...sports,
+  ...flags,
 ]

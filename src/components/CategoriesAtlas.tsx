@@ -34,6 +34,7 @@ const FAMILY_ORDER = [
   'history',
   'sports',
   'culture',
+  'flags',
 ]
 
 interface Props {

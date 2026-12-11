@@ -61,6 +61,42 @@
     "difficulty": 2
   },
   {
+    "id": "flag-diagonal",
+    "family": "flags",
+    "label": "Bandeira com diagonal",
+    "description": "A bandeira tem uma faixa diagonal ou é dividida por uma linha diagonal que a atravessa de um lado a outro.",
+    "labelEn": "Flag with a diagonal",
+    "descriptionEn": "The flag has a diagonal band, or is split by a diagonal line running from one side to the other.",
+    "labelEs": "Bandera con diagonal",
+    "descriptionEs": "La bandera tiene una franja diagonal o está dividida por una línea diagonal que la atraviesa de lado a lado.",
+    "source": {
+      "name": "Wikimedia Commons — Bandeiras das unidades federativas do Brasil",
+      "url": "https://commons.wikimedia.org/wiki/Category:Flags_of_states_of_Brazil"
+    },
+    "notes": "Formas em V, triângulos e faixas que não cruzam a bandeira inteira não contam.",
+    "notesEn": "V shapes, triangles and bands that don't cross the whole flag don't count.",
+    "notesEs": "Las formas en V, los triángulos y las franjas que no cruzan toda la bandera no cuentan.",
+    "difficulty": 2
+  },
+  {
+    "id": "flag-star",
+    "family": "flags",
+    "label": "Bandeira com estrela",
+    "description": "A bandeira da UF tem pelo menos uma estrela fora de um brasão.",
+    "labelEn": "Flag with a star",
+    "descriptionEn": "The state's flag has at least one star outside a coat of arms.",
+    "labelEs": "Bandera con estrella",
+    "descriptionEs": "La bandera de la UF tiene al menos una estrella fuera de un escudo.",
+    "source": {
+      "name": "Wikimedia Commons — Bandeiras das unidades federativas do Brasil",
+      "url": "https://commons.wikimedia.org/wiki/Category:Flags_of_states_of_Brazil"
+    },
+    "notes": "Estrelas que fazem parte de um brasão não contam. Estrelas dentro de outros emblemas (como uma esfera celeste) contam. Sóis não contam como estrela.",
+    "notesEn": "Stars that are part of a coat of arms don't count. Stars inside other emblems (such as a celestial sphere) do count. Suns don't count as stars.",
+    "notesEs": "Las estrellas que forman parte de un escudo no cuentan. Las estrellas dentro de otros emblemas (como una esfera celeste) sí cuentan. Los soles no cuentan como estrella.",
+    "difficulty": 2
+  },
+  {
     "id": "has-coastline",
     "family": "coast",
     "label": "Banhado pelo oceano",
@@ -171,6 +207,24 @@
     "notes": "Só conta quem de fato tomou posse (fica de fora Júlio Prestes, Tancredo Neves e Pedro Aleixo, que nunca assumiram, e as juntas governativas de 1930 e 1969, que não são presidentes individuais). Itamar Franco: o registro oficial diz Bahia, embora haja uma hipótese de Minas Gerais (certidão de batismo); usamos o registro oficial. Jânio Quadros nasceu em Campo Grande quando ainda era Mato Grosso (antes da divisão de 1977); contamos pelo estado atual (MS).",
     "notesEn": "Only counts presidents who actually took office (leaving out Júlio Prestes, Tancredo Neves, and Pedro Aleixo, who never did, and the 1930 and 1969 governing juntas, which aren't individual presidents). Itamar Franco: the official record says Bahia, though there's a hypothesis for Minas Gerais (baptism certificate); we use the official record. Jânio Quadros was born in Campo Grande back when it was still Mato Grosso (before the 1977 split); we count him under the current state (MS).",
     "notesEs": "Solo cuenta quienes efectivamente tomaron posesión (quedan fuera Júlio Prestes, Tancredo Neves y Pedro Aleixo, que nunca asumieron, y las juntas de gobierno de 1930 y 1969, que no son presidentes individuales). Itamar Franco: el registro oficial dice Bahia, aunque existe una hipótesis de Minas Gerais (acta de bautismo); usamos el registro oficial. Jânio Quadros nació en Campo Grande cuando todavía era Mato Grosso (antes de la división de 1977); lo contamos en el estado actual (MS).",
+    "difficulty": 2
+  },
+  {
+    "id": "flag-coat-of-arms",
+    "family": "flags",
+    "label": "Brasão na bandeira",
+    "description": "O brasão de armas oficial da UF aparece na bandeira.",
+    "labelEn": "Coat of arms on the flag",
+    "descriptionEn": "The state's official coat of arms appears on its flag.",
+    "labelEs": "Escudo en la bandera",
+    "descriptionEs": "El escudo de armas oficial de la UF aparece en la bandera.",
+    "source": {
+      "name": "Wikimedia Commons — Bandeiras das unidades federativas do Brasil",
+      "url": "https://commons.wikimedia.org/wiki/Category:Flags_of_states_of_Brazil"
+    },
+    "notes": "Outros emblemas que não são o brasão da UF (esfera celeste, sol, mapa) não contam.",
+    "notesEn": "Other emblems that aren't the state's coat of arms (celestial sphere, sun, map) don't count.",
+    "notesEs": "Otros emblemas que no son el escudo de la UF (esfera celeste, sol, mapa) no cuentan.",
     "difficulty": 2
   },
   {
@@ -586,6 +640,42 @@
     "difficulty": 2
   },
   {
+    "id": "demonym-unrelated-to-name",
+    "family": "names",
+    "label": "Gentílico não vem do nome",
+    "description": "A UF tem um gentílico oficial ou muito usado que não deriva do nome dela (como 'soteropolitano', de quem nasce em Salvador).",
+    "labelEn": "Demonym not from the name",
+    "descriptionEn": "The state has an official or widely used demonym that doesn't come from its name (like 'soteropolitano', for people from Salvador).",
+    "labelEs": "Gentilicio no viene del nombre",
+    "descriptionEs": "La UF tiene un gentilicio oficial o muy usado que no deriva de su nombre (como 'soteropolitano', de quien nace en Salvador).",
+    "source": {
+      "name": "Wikipédia — Lista de gentílicos do Brasil",
+      "url": "https://pt.wikipedia.org/wiki/Lista_de_gent%C3%ADlicos_do_Brasil"
+    },
+    "notes": "Gentílicos que vêm do nome da capital, e não do nome da UF, contam. Apelidos regionais pouco usados como gentílico (como 'barriga-verde' ou 'pé-vermelho') não contam.",
+    "notesEn": "Demonyms that come from the capital's name rather than the state's count. Regional nicknames rarely used as demonyms (such as 'barriga-verde' or 'pé-vermelho') don't count.",
+    "notesEs": "Los gentilicios que vienen del nombre de la capital, y no del de la UF, cuentan. Los apodos regionales poco usados como gentilicio (como 'barriga-verde' o 'pé-vermelho') no cuentan.",
+    "difficulty": 3
+  },
+  {
+    "id": "demonym-ends-ano",
+    "family": "names",
+    "label": "Gentílico termina em -ano",
+    "description": "O gentílico oficial de quem nasce na UF termina em '-ano' (como 'paulistano', de quem nasce na cidade de São Paulo).",
+    "labelEn": "Demonym ends in -ano",
+    "descriptionEn": "The official Portuguese demonym for people from the state ends in '-ano' (like 'paulistano', for people from the city of São Paulo).",
+    "labelEs": "Gentilicio termina en -ano",
+    "descriptionEs": "El gentilicio oficial (en portugués) de quien nace en la UF termina en '-ano' (como 'paulistano', de quien nace en la ciudad de São Paulo).",
+    "source": {
+      "name": "Wikipédia — Lista de gentílicos do Brasil",
+      "url": "https://pt.wikipedia.org/wiki/Lista_de_gent%C3%ADlicos_do_Brasil"
+    },
+    "notes": "Quando a UF tem duas formas oficiais e uma delas termina em '-ano', ela conta. Formas antigas ou só populares não contam.",
+    "notesEn": "When a state has two official forms and one of them ends in '-ano', it counts. Archaic or merely popular forms don't count.",
+    "notesEs": "Cuando la UF tiene dos formas oficiales y una termina en '-ano', cuenta. Las formas antiguas o solo populares no cuentan.",
+    "difficulty": 2
+  },
+  {
     "id": "idh-2024-over-08",
     "family": "demography",
     "label": "IDH acima de 0,8 (2024)",
@@ -828,6 +918,24 @@
     "difficulty": 2
   },
   {
+    "id": "unesco-intangible",
+    "family": "culture",
+    "label": "Patrimônio Imaterial da UNESCO",
+    "description": "Uma manifestação cultural ligada especificamente à UF está na lista do Patrimônio Cultural Imaterial da Humanidade da UNESCO.",
+    "labelEn": "UNESCO Intangible Heritage",
+    "descriptionEn": "A cultural practice tied specifically to the state is on UNESCO's Intangible Cultural Heritage of Humanity lists.",
+    "labelEs": "Patrimonio Inmaterial UNESCO",
+    "descriptionEs": "Una manifestación cultural ligada específicamente a la UF está en la lista del Patrimonio Cultural Inmaterial de la Humanidad de la UNESCO.",
+    "source": {
+      "name": "UNESCO — Brasil: elementos nas listas do Patrimônio Cultural Imaterial",
+      "url": "https://ich.unesco.org/en/state/brazil-BR?info=elements-on-the-lists"
+    },
+    "notes": "Bens de alcance nacional ou espalhados por várias UFs (como a roda de capoeira e o Museu Vivo do Fandango) não contam. Lista conferida em dezembro de 2026, incluindo as inscrições de 2026.",
+    "notesEn": "Nationwide items or ones spread across several states (such as the capoeira circle and the Fandango's Living Museum) don't count. List checked in December 2026, including the 2026 inscriptions.",
+    "notesEs": "Los bienes de alcance nacional o repartidos entre varias UF (como la rueda de capoeira y el Museo Vivo del Fandango) no cuentan. Lista verificada en diciembre de 2026, incluidas las inscripciones de 2026.",
+    "difficulty": 3
+  },
+  {
     "id": "unesco-natural",
     "family": "culture",
     "label": "Patrimônio Natural da UNESCO",
@@ -860,6 +968,24 @@
     "notesEn": "Calculated from total 2023 GDP (table 5938, variable 37) divided by the 2022 Census population. The closest state below the cutoff is Rondônia (≈R$ 48,400) and above it is Espírito Santo (≈R$ 54,700) — a margin of about R$ 6,000.",
     "notesEs": "Calculado a partir del PIB total de 2023 (tabla 5938, variable 37) dividido por la población del Censo 2022. La UF más cercana por debajo del umbral es Rondônia (≈R$ 48.400) y por encima está Espírito Santo (≈R$ 54.700) — un margen de ~R$ 6.000.",
     "difficulty": 2
+  },
+  {
+    "id": "highest-point-under-900m",
+    "family": "geology",
+    "label": "Ponto mais alto abaixo de 900 m",
+    "description": "O ponto culminante (mais alto) da UF fica abaixo de 900 metros de altitude.",
+    "labelEn": "Highest point below 900 m",
+    "descriptionEn": "The state's highest point is below 900 meters in elevation.",
+    "labelEs": "Punto más alto bajo 900 m",
+    "descriptionEs": "El punto culminante (más alto) de la UF está por debajo de los 900 metros de altitud.",
+    "source": {
+      "name": "Wikipédia — Lista de unidades federativas do Brasil por altitude",
+      "url": "https://pt.wikipedia.org/wiki/Lista_de_unidades_federativas_do_Brasil_por_altitude"
+    },
+    "notes": "O mais alto abaixo do limiar está a 868 m e o mais baixo acima dele, a 1.016 m, então a margem é confortável. Valores conferidos em dezembro de 2026.",
+    "notesEn": "The highest point below the cutoff is 868 m and the lowest above it is 1,016 m, so there's a comfortable margin. Values checked in December 2026.",
+    "notesEs": "El más alto por debajo del umbral está a 868 m y el más bajo por encima, a 1.016 m, así que el margen es cómodo. Valores verificados en diciembre de 2026.",
+    "difficulty": 3
   },
   {
     "id": "highest-point-over-2000m",
@@ -1143,6 +1269,24 @@
     "difficulty": 2
   },
   {
+    "id": "oceanic-island",
+    "family": "coast",
+    "label": "Tem ilha oceânica",
+    "description": "Pertence à UF uma das ilhas oceânicas do Brasil: arquipélagos e atóis longe da costa, no meio do Atlântico.",
+    "labelEn": "Has an oceanic island",
+    "descriptionEn": "One of Brazil's oceanic islands belongs to the state: archipelagos and atolls far from the coast, out in the Atlantic.",
+    "labelEs": "Tiene isla oceánica",
+    "descriptionEs": "Pertenece a la UF una de las islas oceánicas de Brasil: archipiélagos y atolones lejos de la costa, en medio del Atlántico.",
+    "source": {
+      "name": "Wikipédia — Lista de ilhas do Brasil (ilhas oceânicas)",
+      "url": "https://pt.wikipedia.org/wiki/Lista_de_ilhas_do_Brasil#Ilhas_oce%C3%A2nicas"
+    },
+    "notes": "Ilhas costeiras, perto do continente (mesmo as grandes), não contam.",
+    "notesEn": "Coastal islands close to the mainland (even large ones) don't count.",
+    "notesEs": "Las islas costeras, cerca del continente (incluso las grandes), no cuentan.",
+    "difficulty": 3
+  },
+  {
     "id": "biome-atlantic-forest",
     "family": "biomes",
     "label": "Tem Mata Atlântica",
@@ -1171,6 +1315,24 @@
       "url": "https://geoftp.ibge.gov.br/informacoes_ambientais/estudos_ambientais/biomas/documentos/"
     },
     "difficulty": 3
+  },
+  {
+    "id": "flag-text",
+    "family": "flags",
+    "label": "Texto escrito na bandeira",
+    "description": "A bandeira tem palavras ou uma data escritas, fora de um brasão.",
+    "labelEn": "Writing on the flag",
+    "descriptionEn": "The flag has words or a date written on it, outside a coat of arms.",
+    "labelEs": "Texto escrito en la bandera",
+    "descriptionEs": "La bandera tiene palabras o una fecha escritas, fuera de un escudo.",
+    "source": {
+      "name": "Wikimedia Commons — Bandeiras das unidades federativas do Brasil",
+      "url": "https://commons.wikimedia.org/wiki/Category:Flags_of_states_of_Brazil"
+    },
+    "notes": "Inscrições nas fitas e faixas de um brasão não contam.",
+    "notesEn": "Inscriptions on the ribbons and scrolls of a coat of arms don't count.",
+    "notesEs": "Las inscripciones en las cintas de un escudo no cuentan.",
+    "difficulty": 2
   },
   {
     "id": "top5-coffee-producer",
