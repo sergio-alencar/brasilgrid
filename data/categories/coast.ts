@@ -89,4 +89,26 @@ export default defineCategories([
     source: IBGE_ATLAS,
     difficulty: 2,
   },
+  {
+    id: "oceanic-island",
+    family: "coast",
+    label: "Tem ilha oceânica",
+    description:
+      "Pertence à UF uma das ilhas oceânicas do Brasil: arquipélagos e atóis longe da costa, no meio do Atlântico.",
+    labelEn: "Has an oceanic island",
+    descriptionEn:
+      "One of Brazil's oceanic islands belongs to the state: archipelagos and atolls far from the coast, out in the Atlantic.",
+    labelEs: "Tiene isla oceánica",
+    descriptionEs:
+      "Pertenece a la UF una de las islas oceánicas de Brasil: archipiélagos y atolones lejos de la costa, en medio del Atlántico.",
+    members: ["ES", "PE", "RN"],
+    source: {
+      name: "Wikipédia — Lista de ilhas do Brasil (ilhas oceânicas)",
+      url: "https://pt.wikipedia.org/wiki/Lista_de_ilhas_do_Brasil#Ilhas_oce%C3%A2nicas",
+    },
+    notes: "Ilhas costeiras, perto do continente (mesmo as grandes), não contam.",
+    notesEn: "Coastal islands close to the mainland (even large ones) don't count.",
+    notesEs: "Las islas costeras, cerca del continente (incluso las grandes), no cuentan.",
+    difficulty: 3,
+  },
 ]);

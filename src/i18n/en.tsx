@@ -169,6 +169,7 @@ export const en = {
       history: 'History',
       sports: 'Sports',
       culture: 'Culture',
+      flags: 'Flags',
     },
   },
   countdown: {

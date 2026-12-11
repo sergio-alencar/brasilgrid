@@ -169,6 +169,7 @@ export const pt = {
       history: 'História',
       sports: 'Esportes',
       culture: 'Cultura',
+      flags: 'Bandeiras',
     } as Record<string, string>,
   },
   countdown: {

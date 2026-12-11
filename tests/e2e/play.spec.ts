@@ -129,6 +129,11 @@ test('clicar numa categoria abre o atlas já na categoria certa', async ({ page 
   await page.getByRole('button', { name: 'Tem Cerrado', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Tem Cerrado' })).toBeVisible()
 
+  // A família de bandeiras aparece, com a regra de cada categoria.
+  await page.getByRole('button', { name: 'Brasão na bandeira', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Brasão na bandeira' })).toBeVisible()
+  await expect(page.getByText('O brasão de armas oficial da UF aparece na bandeira.')).toBeVisible()
+
   await page.getByRole('button', { name: 'Fechar' }).click()
   await expect(page.getByRole('heading', { name: 'Atlas de categorias' })).toHaveCount(0)
 })

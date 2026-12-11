@@ -53,4 +53,29 @@ export default defineCategories([
     source: UNESCO,
     difficulty: 3,
   },
+  {
+    id: "unesco-intangible",
+    family: "culture",
+    label: "Patrimônio Imaterial da UNESCO",
+    description:
+      "Uma manifestação cultural ligada especificamente à UF está na lista do Patrimônio Cultural Imaterial da Humanidade da UNESCO.",
+    labelEn: "UNESCO Intangible Heritage",
+    descriptionEn:
+      "A cultural practice tied specifically to the state is on UNESCO's Intangible Cultural Heritage of Humanity lists.",
+    labelEs: "Patrimonio Inmaterial UNESCO",
+    descriptionEs:
+      "Una manifestación cultural ligada específicamente a la UF está en la lista del Patrimonio Cultural Inmaterial de la Humanidad de la UNESCO.",
+    members: ["AP", "BA", "MA", "MG", "MT", "PA", "PE"],
+    source: {
+      name: "UNESCO — Brasil: elementos nas listas do Patrimônio Cultural Imaterial",
+      url: "https://ich.unesco.org/en/state/brazil-BR?info=elements-on-the-lists",
+    },
+    notes:
+      "Bens de alcance nacional ou espalhados por várias UFs (como a roda de capoeira e o Museu Vivo do Fandango) não contam. Lista conferida em dezembro de 2026, incluindo as inscrições de 2026.",
+    notesEn:
+      "Nationwide items or ones spread across several states (such as the capoeira circle and the Fandango's Living Museum) don't count. List checked in December 2026, including the 2026 inscriptions.",
+    notesEs:
+      "Los bienes de alcance nacional o repartidos entre varias UF (como la rueda de capoeira y el Museo Vivo del Fandango) no cuentan. Lista verificada en diciembre de 2026, incluidas las inscripciones de 2026.",
+    difficulty: 3,
+  },
 ]);
