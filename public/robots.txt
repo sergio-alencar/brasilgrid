@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /api/
+Disallow: /perfil
+Disallow: /entrar
+
+Sitemap: https://brasilgrid.com.br/sitemap.xml

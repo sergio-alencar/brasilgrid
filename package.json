@@ -25,6 +25,7 @@
     "data:build": "tsx scripts/build-ufs.ts",
     "data:build-categories-catalog": "tsx scripts/build-categories-catalog.ts",
     "data:validate": "tsx scripts/validate-data.ts",
+    "data:list-manual": "tsx scripts/list-manual-categories.ts",
     "puzzles:generate": "tsx scripts/generate-puzzles.ts",
     "puzzles:regenerate": "tsx scripts/regenerate-puzzles.ts",
     "puzzles:publish": "tsx scripts/publish-puzzles.ts",

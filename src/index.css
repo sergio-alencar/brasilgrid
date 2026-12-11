@@ -100,6 +100,13 @@ body {
     width: min(100%, calc(100dvh - 14rem));
     max-width: none;
   }
+  /* A coluna da grade não passa do tamanho que a grade pode ter (mesmo
+     teto de altura), senão ela engolia a largura livre e a grade ficava
+     centralizada longe do painel lateral. Com isso, grade + painel ficam
+     juntos e centralizados; o tamanho da grade não muda. */
+  .game-column {
+    max-width: calc(100dvh - 14rem);
+  }
 }
 
 /* Foco visível e consistente entre navegadores: amarelo sobre qualquer fundo. */

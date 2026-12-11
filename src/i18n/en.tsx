@@ -288,6 +288,9 @@ export const en = {
     empty: 'No boards in the archive yet.',
     notPlayed: 'not played',
     loadMore: 'Load more',
+    onlyUnplayed: "Only boards I haven't played",
+    playedOnDay: 'on the day',
+    myGridAria: (n: number) => `Your game: ${n} of 9 cells correct`,
   },
   sharedResult: {
     completed: 'Board complete',

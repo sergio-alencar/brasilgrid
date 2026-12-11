@@ -157,3 +157,9 @@ test('menu do hambúrguer fecha ao tocar fora dele e no Esc', async ({ page }) =
   await page.getByRole('button', { name: 'Fechar menu' }).click()
   await expect(menuLink).toBeHidden()
 })
+
+test('rota inexistente responde 404 com a página do jogo', async ({ page }) => {
+  const res = await page.goto('/pagina-que-nao-existe')
+  expect(res?.status()).toBe(404)
+  await expect(page.getByText('Esta página não existe.')).toBeVisible()
+})

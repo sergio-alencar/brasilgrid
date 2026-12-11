@@ -1,0 +1,32 @@
+name: Revisão anual das categorias
+
+# Todo 15 de janeiro abre uma issue com a lista das categorias escritas à mão,
+# para conferir se algo mudou no ano (novo campeão, nova lista da UNESCO etc.).
+on:
+  schedule:
+    - cron: '0 12 15 1 *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  open-issue:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - run: npm run --silent data:list-manual > review.md
+
+      - name: Abre a issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue create --title "Revisão anual das categorias — $(date +%Y)" --body-file review.md

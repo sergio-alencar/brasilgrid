@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { GameMode, GameState, TodayResponse } from '../../shared/api.ts'
 import { getUf } from '../../shared/ufs.ts'
-import { CategoriesAtlas } from '../components/CategoriesAtlas.tsx'
 import { ConfirmDialog } from '../components/ConfirmDialog.tsx'
 import { GameSidebar } from '../components/GameSidebar.tsx'
 import { Grid } from '../components/Grid.tsx'
@@ -15,6 +14,11 @@ import { withSession } from '../lib/authClient.ts'
 import { useLocale } from '../lib/locale.tsx'
 
 const INTRO_SEEN_KEY = 'brasilgrid:intro-seen'
+
+// O atlas traz o catálogo de todas as categorias (~60 KB): só baixa quando é aberto.
+const CategoriesAtlas = lazy(() =>
+  import('../components/CategoriesAtlas.tsx').then((m) => ({ default: m.CategoriesAtlas })),
+)
 
 /** No desktop, a grade ocupa a tela toda sem rolar — só depois de terminar
  * é que aparece o resto (respostas) e a página passa a rolar normalmente. */
@@ -184,8 +188,8 @@ export function Home({ archivePuzzleId }: { archivePuzzleId?: number } = {}) {
           {t.home.backToArchive}
         </Link>
       )}
-      <div className="flex flex-1 flex-col gap-4 md:min-h-0 md:flex-row">
-        <div className="flex min-h-0 flex-1 items-center justify-center">
+      <div className="flex flex-1 flex-col gap-4 md:min-h-0 md:flex-row md:justify-center">
+        <div className="game-column flex min-h-0 flex-1 items-center justify-center">
           <div className="game-square aspect-square w-full max-w-xl">
             <Grid
               puzzleId={puzzle.id}
@@ -244,7 +248,9 @@ export function Home({ archivePuzzleId }: { archivePuzzleId?: number } = {}) {
       )}
 
       {atlasCategory !== null && (
-        <CategoriesAtlas initialCategoryId={atlasCategory} onClose={() => setAtlasCategory(null)} />
+        <Suspense fallback={null}>
+          <CategoriesAtlas initialCategoryId={atlasCategory} onClose={() => setAtlasCategory(null)} />
+        </Suspense>
       )}
 
       {toast && (
